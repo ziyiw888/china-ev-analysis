@@ -1,0 +1,255 @@
+---
+title: "draft"
+author: "Ziyi Wang"
+date: "2025-05-19"
+output: html_document
+---
+
+```{r}
+library("dplyr")
+library("ggplot2")
+library("readr")
+library("tidyr")
+library("stringr")
+```
+
+## 1 Preliminary analysis
+
+#### 1.1
+```{r}
+data <- read_delim("gapminder.csv")
+dim(data)
+```
+
+#### 1.2
+```{r}
+head(data)
+```
+
+#### 1.3
+```{r}
+cat("A row in the dataset represents the state of a specfic country in a specfic year.")
+```
+
+#### 1.4
+```{r}
+countryFilter <- data %>%
+  filter(str_detect(name, "Korea|Venezuela|UK|United Kingdom")) %>%
+  distinct(name, iso2, iso3, region) %>%
+  arrange(name)
+print(countryFilter)
+```
+
+#### 1.5
+```{r}
+data %>%
+  filter(time == 2000, !is.na(region)) %>%
+  distinct(name, region) %>%
+  count(region, name = "number_of_country")
+```
+
+#### 1.6
+```{r}
+data %>%
+  summarise(
+    number_by_names = n_distinct(name),
+    number_by_iso2 = n_distinct(iso2),
+    number_by_iso3 = n_distinct(iso3)
+  )
+```
+
+#### 1.7
+```{r}
+data %>%
+  filter(is.na(iso2)) %>%
+  distinct(name, iso3, iso2)
+```
+
+#### 1.8
+```{r}
+cat("The isos2 code of Namibia is NA. And NA is treat as missing value in R.")
+```
+
+## 2 CO2 emission
+
+#### 2.1
+```{r}
+valid <- data %>%
+  filter(!is.na(co2_PC))
+nrow(valid)
+```
+
+#### 2.2
+```{r}
+choice <- c("United States of America", "China", "India", "Italy", "Colombia")
+valid %>%
+  filter(name %in% choice) %>%
+  ggplot(aes(x = time, y = co2, color = name)) + geom_line(size = 1) + labs(
+    title = "Total emissions of CO2 over years",
+    x = "Year",
+    y = "Total CO2 Emissions(kt)",
+    color = "Country"
+  )
+```
+
+#### 2.3
+```{r}
+choice <- c("United States of America", "China", "India", "Italy", "Colombia")
+valid %>%
+  filter(name %in% choice) %>%
+  ggplot(aes(x = time, y = co2_PC, color = name)) + geom_line(size = 1) + labs(
+    title = "CO2 Emissions per Capita Over Year",
+    x = "Year",
+    y = "CO2 per Capita (metric tons)",
+    color = "Country"
+  )
+```
+
+
+#### 2.4
+```{r}
+co2_avg <- valid %>%
+  filter(time %in% c(1960, 2016)) %>%
+  group_by(region, time) %>%
+  summarise(avg_co2_pc = mean(co2_PC, na.rm = TRUE), .groups = "drop")
+co2_avg
+```
+
+
+#### 2.5
+```{r}
+ggplot(co2_avg, aes(x = region, y = avg_co2_pc, fill = factor(time))) +
+  geom_col(position = "dodge") +
+  scale_fill_manual(values = c("1960" = "navy", "2016" = "darkgoldenrod1")) +
+  labs(title = "Average co2 Per Capita By Continents")
+
+)
+```
+
+#### 2.6
+```{r}
+cat("I think a barplot is a good choice to display this information because it can nicely show the changes in the average per capita CO2 emissions for different continents between 1960 and 2016.")
+```
+
+## 3 Life expectancy and total fertilit
+
+### 3.1 Warming up
+
+#### 3.1.1
+```{r}
+orange <- Orange
+head(orange)
+```
+
+#### 3.1.2
+```{r}
+orange1 <- orange %>% filter(Tree == 1)
+```
+```{r}
+orange1 <-  orange1 %>%
+  mutate(growth = circumference - lag(circumference))
+orange1
+```
+
+#### 3.1.3
+```{r}
+growthEach <- orange %>%
+  group_by(Tree) %>%
+  arrange(age) %>%
+  mutate(growth = circumference - lag(circumference))
+growthEach
+```
+
+#### 3.1.4
+```{r}
+growthEach %>%
+  ggplot(aes(x = age, y = growth, color = Tree)) +
+  geom_line() +
+  geom_point() + 
+  labs(title = "Growth vs. Age For Each Tree", x = "Ages", y = "Growth")
+```
+
+### 3.2 Life expectancy growth
+
+#### 3.2.1
+```{r}
+cleanedData <- data %>%
+  filter(!is.na(region), !is.na(lifeExpectancy), !is.na(fertilityRate))
+nrow(cleanedData)
+```
+
+#### 3.2.2
+```{r}
+cleanedData %>%
+  filter(time == 1960) %>%
+  ggplot(aes(x = fertilityRate, y = lifeExpectancy, size = totalPopulation, color = region)) + 
+  geom_point(alpha = 0.7) +
+  scale_size_continuous(range = c(1, 8)) +
+  labs(title = "Fertility Rate vs. Life Expectancy in 1960", x = "Total Fertility", y = "Life Expectancy")
+```
+
+#### 3.2.3
+```{r}
+cleanedData %>%
+  filter(time == 2019) %>%
+  ggplot(aes(x = fertilityRate, y = lifeExpectancy, size = totalPopulation, color = region)) +
+  geom_point(alpha = 0.7) +
+  scale_size_continuous(range = c(1, 8)) + 
+  labs(title = "Fertility Rate vs. Life Expectancy in 2019", x = "Total Fertility", y = "Life Expectancy")
+```
+
+#### 3.2.4
+```{r}
+cat("In 1960, most countries with high fertility rates had low life expectancy. But in 2019, many countries have lower fertility rates and higher life expectancy.")
+```
+
+#### 3.2.5
+```{r}
+cleanedData %>%
+  filter(time %in% c(1960, 2019)) %>%
+  group_by(region, time) %>%
+  summarise(avg_le = mean(lifeExpectancy, na.rm = TRUE), .groups = "drop")
+```
+
+#### 3.2.6
+```{r}
+averageGrowth <- cleanedData %>%
+  filter(time %in% c(1960, 2019)) %>%
+  group_by(region, time) %>%
+  summarise(avg_le = mean(lifeExpectancy), .groups = "drop") %>%
+  pivot_wider(names_from = time, values_from = avg_le, names_prefix = "year_") %>%
+  mutate(growth = year_2019 - year_1960) %>%
+  arrange(desc(growth))
+averageGrowth
+```
+
+#### 3.2.7
+```{r}
+countrie <- c("United States", "Sweden", "China", "Turkey", "Italy", "Angola", "Japan", "Thailand")
+cleanedData %>%
+  filter(name %in% countrie) %>%
+  ggplot(aes(x = fertilityRate, y =lifeExpectancy, color = name)) +
+  geom_path() +
+  geom_point() +
+  labs(title = "Movement of countries on the total fertility–life expectancy", x = "Total Completed Fertility", y = "Life Expectancy at birth")
+```
+
+#### 3.2.8
+```{r}
+rank <- cleanedData %>%
+  filter(name == "United States", time %in% c(1960, 2019)) %>%
+  select(time, lifeExpectancy) %>%
+  left_join(cleanedData %>% filter(time %in% c(1960, 2019)) %>% select(name, time, lifeExpectancy), by = "time") %>%
+  group_by(time) %>%
+  
+```
+
+
+
+
+
+
+
+
+
+

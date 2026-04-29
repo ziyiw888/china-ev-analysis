@@ -1,0 +1,68 @@
+
+
+```{r}
+library("tidyverse")
+```
+
+```{r}
+ev_share <- read_csv("share-car-sales-battery-plugin.csv",  show_col_types = FALSE)
+head(ev_share)
+worldEv <- read_csv("world_ev_brand_sales_2015_2024.csv", show_col_types = FALSE)
+ieaEv <- read_csv("IEA Global EV Data 2024.csv",  show_col_types = FALSE)
+colnames(ieaEv)
+
+iea_world_2023 <- ieaEv %>%
+  filter(region == "World", year == 2023) %>%
+  group_by(parameter) %>%
+  summarise(total_value = sum(value, na.rm = TRUE)) %>%
+  arrange(desc(total_value))
+
+```
+
+```{r}
+ev_clean <- ev_share %>%
+  rename(
+    country = Entity,
+    year = Year,
+    bev_share = `Battery-electric as a share of cars sold`
+  ) %>%
+  filter(country %in% c("China", "United States", "United Kingdom", "Sweden", "World"))
+ggplot(ev_clean, aes(x = year, y = bev_share, color = country)) +
+  geom_line(size = 1) +
+  labs(
+    title = "Share of New Electric Cars that Are Fully Battery-Electric (2012–2024)",
+    x = "Year",
+    y = "Share of BEVs (%)",
+    color = "Country"
+  ) +
+  theme_bw()
+```
+
+```{r}
+ggplot(iea_world_2023, aes(x = reorder(parameter, total_value), y = total_value)) +
+  geom_bar(stat = "identity", fill = "purple") +
+  scale_y_log10() +
+  labs(
+    title = "IEA Global EV Parameters (World, 2023)",
+    x = "Parameter",
+    y = "Log(Value)"
+  ) +
+  theme_bw() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+```{r}
+ggplot(worldEv, aes(x = Year, y = Units_Sold, color = Brand)) +
+  geom_line() +
+  geom_point() +
+  labs(
+    title = "World EV Brand Sales (2015–2024)",
+    x = "Year",
+    y = "Units Sold"
+  ) +
+  theme_bw()
+
+```
+
+#### Resourse:
+For IEA Global EV Parameters (World, 2023) Graph, we learned code to adjust the text from the text book K.13.5.2. Since if we don't adjust the text, the text would stick together.
+

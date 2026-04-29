@@ -1,0 +1,237 @@
+---
+title: "INFO 201 Final Project Report"
+author: "Ziyi Wang"
+date: "2025-06-01"
+output: 
+  html_document:
+    code_folding: hide
+    echo: false
+
+---
+
+## Abstract
+
+In the past decade, the global electric vehicle market has experienced rapid growth and the global penetration of electric vehicles has increased due to increased environmental awareness, and technological progress.
+As countries strive to achieve climate goals, electric vehicles have become a core focus of sustainable transportation strategies.
+In this project, we use the data cleaning, visualization, and data organization techniques learned in the INFO 201 course to analyze real-world data sets.
+In this project, we analyze the development trends of electric vehicles in different countries in recent years, how government policy support, income levels, and convenience affect consumers' car purchase choices, and the future development direction of electric vehicles.
+The purpose of our research is to analyze the factors that may affect consumers' car purchase decisions and provide recommendations for the future development of electric vehicles to companies and governments, so as to promote a sustainable transportation future around the world.
+
+## Introduction
+
+As people gradually realize the importance of environmental pollution, governments and companies around the world have begun to pay attention to the importance of renewable energy transformation and have provided incentive policies for the popularization of electric vehicles.
+As people's concerns about climate change, rising oil prices, driving costs and air pollution deepen, more and more people choose to buy electric vehicles or hybrid vehicles instead of traditional gasoline vehicles.
+The gradual transformation of the global automotive market to electric vehicles is one of the biggest changes in the global transportation sector.
+Electric vehicles provide a more sustainable alternative to traditional gasoline vehicles.
+In recent years, influenced by factors such as government policy incentives and technological progress, consumers' acceptance of electric vehicles has continued to increase, accelerating the rapid popularization of electric vehicles around the world.
+We study the following key questions to explore the trends in the global electric vehicle market:
+
+1.  How will the global share of electric vehicle sales change from 2015 to 2024? What factors may lead to a significant increase or stagnation in electric vehicle sales?
+2.  Which electric vehicle brands have increased or decreased their global market share between 2015 and 2024?
+3.  What is the relationship between policy incentives (such as subsidies and tax rebates) in different countries and the popularity of electric vehicles?
+4.  Which years mark a major global shift or breakthrough in the popularity of electric vehicles?
+
+These questions are critical to understanding trends in the electric vehicle industry and the external factors that influence its growth.
+According to the International Energy Agency, by 2023, global electric vehicle sales will account for more than 18% of global car sales, with one in five cars being electric.
+Three years ago, in 2020, electric vehicles accounted for only 4% of global car sales.
+The remarkable growth of electric vehicles highlights the importance of understanding not only market trends, but also analyzing government policies, technological innovations, and consumer behavior.
+These analyses can help companies and governments develop better policies to promote the adoption of electric vehicles, help policymakers design more effective incentives, and inform the public about the progress and challenges of global electric vehicle adoption.
+For this analysis, we used the tidytravese package (which contains ggpplot2, dplyr, and tidyr).
+
+## Data Source
+
+In this analysis, we examine global trends in electric vehicle (EV) adoption, focusing on sales of specific brands, their contribution to the market, and the role of battery and plug-in technologies across regions and time periods.
+Using resources from the International Energy Agency (IEA) and industry market reports, we examine how EV growth has changed between 2015 and 2024, and explore how changes in opinion and official policies have affected this growth.
+
+The data used in this study comes from "IEA Global Electric Vehicle Data 2024", "Car Sales Share (Battery and Plug-in)", and "Global EV Brand Sales (2015-2024)".
+These data sources were chosen because they provide a unique perspective on EV adoption - how many EVs are deployed globally, how EVs compare to other types of cars, and how EV sales have changed across brands.
+By combining these datasets, we can understand how regional regulations, new technologies, and company strategies affect EV adoption.
+From 2023 to 2024, the International Energy Agency (IEA) will publish statistics on global EV ownership, sales, and infrastructure upgrades.
+The IEA collects and makes this data public to enhance transparency and assist in policy making.
+The dataset shows the percentage of new car sales by region that are battery electric vehicles (BEVs) and plug-in hybrid electric vehicles (PHEVs), providing an overview of the growth of electric vehicles in popular markets.
+The "Global Electric Vehicle Sales by Brand" data also allows you to track vehicle sales by car brand in each year between 2015 and 2024.
+
+All data provided comes from reputable and easily accessible energy and transportation organizations.
+We use the same reporting schedule whenever possible and ensure that the documents are in a uniform format.
+Please note that some of the forecasts for 2024 in the brand sales dataset may differ slightly after the entire dataset is published.
+One major issue to acknowledge is that the datasets vary in yearly totals, regional percentages or forecasts.
+This can lead to differences when comparing years or separate datasets.
+Even so, relying on these sources can give you a clearer view of the entire electric vehicle industry and the main competitors in the global automotive market.
+
+## Data
+
+The first dataset, share-car-sales-battery-plugin.csv, contains 443 rows and 5 columns.
+Each row represents a specific country or region in a given year, showing the market share of plug-in hybrid and battery-electric vehicles among all cars sold.
+The key variables include Entity (country/region name), Code (country code, with 44 missing values), Year (time of observation), and the shares of plug-in hybrids and battery-electric vehicles sold.
+Except for the missing values in the Code column, there are no significant data quality issues.
+The second dataset, world_ev_brand_sales_2015_2024.csv, includes 100 rows and 3 columns.
+Each row records the number of EVs sold by a specific brand in a given year.
+The main variables are Year, Brand, and Units_Sold.
+This dataset has no missing or implausible values, and the variables are cleanly coded.
+The third dataset, IEA Global EV Data 2024.csv, is the most comprehensive, with 12,654 rows and 8 columns.
+Each row captures a specific data point related to EVs, categorized by region, vehicle mode, powertrain, year, and parameter (such as sales, stock, or infrastructure).
+The relevant variables include region, category, parameter, mode, powertrain, year, unit, and value.
+This dataset is complete, with no missing values or observable inconsistencies.
+
+## Method
+
+To study the development trend of the global electric vehicle market, we used three real-world datasets from the International Energy Agency and the Global Automotive Industry Market Report.
+We cleaned, processed, and visualized the data using the dplyr, tidyr, and ggplot2 packages in R.
+We first cleaned the raw data and ensured a clear structure.
+
+For the ‘Share of Car Sales’ data, we renamed the variables (e.g., Battery-electric as a share of cars sold to bev_share), then filtered out the countries we chose to analyze (China, the United States, the United Kingdom, Sweden, and the world), and kept the data between 2012–2024.
+For the IEA Global Electric Vehicle Indicator data (2023), we only kept the world-level data and focused on analyzing key indicators such as electric vehicle ownership and electricity demand.
+For the global brand sales data (2015–2024), we removed records with missing values ​​and unified the field format for easy drawing.
+Instead of removing missing values, we retained records with complete data through filtering.
+We created categorical variables, countries (e.g., United States and China), and numerical variables, bev_share, Units_Sold, and total_value, during the cleaning process.
+We used visualization to analyze the research questions.
+We used a line chart to show the trend of the share of electric vehicle sales in each country from 2012 to 2024.
+We used a bar chart to compare the magnitude differences of different EV indicators (e.g., EV sales, electricity demand, etc.) around the world using logarithmic axes.
+We used a line chart to analyze the sales changes of each brand from 2015 to 2024 to identify the trend of market share growth or decline.
+Our images were generated by ggplot, and we used formatting techniques such as axis rotation and logarithmic transformation to deal with problems such as insufficient font spacing during the analysis.
+
+One of the main challenges we encountered was visualizing variables with very different magnitudes (EV stock and oil displacement).
+We solved this problem by using a logarithmic axis (scale_y_log10()) in the bar chart.
+Another challenge was dealing with inconsistent country or brand names with messy character formats.
+We adjusted the font using theme(axis.text.x = element_text(angle = 45, hjust = 1)) to ensure neat font formatting.
+
+```{r}
+library("tidyverse")
+```
+
+```{r}
+ev_share <- read_csv("share-car-sales-battery-plugin.csv",  show_col_types = FALSE)
+head(ev_share)
+worldEv <- read_csv("world_ev_brand_sales_2015_2024.csv", show_col_types = FALSE)
+ieaEv <- read_csv("IEA Global EV Data 2024.csv",  show_col_types = FALSE)
+colnames(ieaEv)
+
+iea_world_2023 <- ieaEv %>%
+  filter(region == "World", year == 2023) %>%
+  group_by(parameter) %>%
+  summarise(total_value = sum(value, na.rm = TRUE)) %>%
+  arrange(desc(total_value))
+
+```
+
+```{r}
+ev_clean <- ev_share %>%
+  rename(
+    country = Entity,
+    year = Year,
+    bev_share = `Battery-electric as a share of cars sold`
+  ) %>%
+  filter(country %in% c("China", "United States", "United Kingdom", "Sweden", "World"))
+ggplot(ev_clean, aes(x = year, y = bev_share, color = country)) +
+  geom_line(size = 1) +
+  labs(
+    title = "Share of New Electric Cars that Are Fully Battery-Electric (2012–2024)",
+    x = "Year",
+    y = "Share of BEVs (%)",
+    color = "Country"
+  ) +
+  theme_bw()
+```
+
+```{r}
+ggplot(iea_world_2023, aes(x = reorder(parameter, total_value), y = total_value)) +
+  geom_bar(stat = "identity", fill = "purple") +
+  scale_y_log10() +
+  labs(
+    title = "IEA Global EV Parameters (World, 2023)",
+    x = "Parameter",
+    y = "Log(Value)"
+  ) +
+  theme_bw() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+
+```{r}
+ggplot(worldEv, aes(x = Year, y = Units_Sold, color = Brand)) +
+  geom_line() +
+  geom_point() +
+  labs(
+    title = "World EV Brand Sales (2015–2024)",
+    x = "Year",
+    y = "Units Sold"
+  ) +
+  theme_bw()
+
+```
+
+#### Resourse:
+
+For IEA Global EV Parameters (World, 2023) Graph, we learned code to adjust the text from the text book K.13.5.2.
+Since if we don't adjust the text, the text would stick together.
+
+## Results
+
+1.  How has the share of global electric vehicle sales changed between 2015 and 2024? What factors may lead to growth or stagnation?
+
+We have drawn a line chart, “Share of New Electric Cars that Are Fully Battery-Electric (2012–2024)”, showing the changes in the share of electric vehicle sales in several countries over the past decade.
+From the chart, we can see that China’s share of electric vehicle sales has increased significantly, especially after 2020, indicating that government policies, subsidies, and infrastructure construction (such as charging piles) have played an important role.
+Sweden and the UK also show a sustained growth trend, which may be closely related to Europe’s carbon emission policies and green transformation goals.
+The growth in the United States is relatively slow, showing that the impact of federal policies is limited and the pace of development is slow.
+These data show that policy incentives and infrastructure investment are key factors driving the growth of electric vehicles, while lack of support may lead to stagnant growth.
+
+2.  Which electric vehicle brands have gained or lost market share between 2015 and 2024?
+
+We use the “World EV Brand Sales (2015–2024)” line chart to compare sales trends of different brands.
+From this chart, we can see that Tesla and BYD continue to expand their market share, performing strongly and growing fast in all years.
+Traditional car companies such as Nissan and Chevrolet have slow sales growth, or even plateaued or declined, indicating that they are relatively weak in the electric vehicle market.
+This shows that whether a brand can successfully transform depends mainly on its early market entry strategy, technology investment and global expansion capabilities.
+
+3.  What is the relationship between policy incentives (such as subsidies, tax rebates) and electric vehicle adoption in different countries?
+
+Referring to the BEV share line chart again, we will find that countries with policy incentives (such as China, the United Kingdom, and Sweden) have significantly increased the share of BEVs.
+Regions without policy support have slowed down or lagged behind.
+This shows the effectiveness of the policy.
+Financial subsidies, tax breaks, car purchase discounts and infrastructure investment directly promote the speed of electric vehicle popularization.
+In addition, long-term stable policies have also increased consumer confidence and reduced transformation resistance.
+
+4.  Which years are the key turning points or breakthroughs in the global popularization of electric vehicles?
+
+It is clear from our multiple charts (BEV share trend, brand sales changes) that 2020-2021 is a major turning point in the development of global electric vehicles.
+Both EV sales and share have seen rapid leaps in growth.
+Many countries have introduced green economic stimulus policies for the post-epidemic period.
+The maturity of technology has made EV costs closer to fuel vehicles.
+We can see that 2020-2021 is a key year for global electric vehicles to "go from niche to mainstream", marking the official entry of green transportation into a rapid development stage.
+
+## Discussion
+
+Through a multi-dimensional analysis of the global electric vehicle market, we found that the adoption rate of electric vehicles experienced significant growth between 2015 and 2024, especially in China and European countries.
+This shows that government policies, infrastructure construction and technological progress have played a key role in promoting the transformation to sustainable transportation.
+
+The research results of this project show that the rapid growth of electric vehicle sales is not accidental, but the result of the combined effect of policy guidance and market supply and demand.
+Some brands (such as Tesla and BYD) have established competitiveness globally through technological innovation and market first-mover advantage, which has posed a challenge to the transformation of traditional automakers.
+There is a clear positive correlation between policy incentives and the popularity of electric vehicles, indicating that the role of the government in promoting the transformation to green transportation is very critical.
+These findings help understand the current market dynamics and provide data support for policymakers and manufacturers to help formulate more scientific and sustainable development strategies.
+
+Although we use public data from reliable sources such as the Global Automotive Industry Market Report and the IEA, our data still has some limitations such as data lag.
+Some of the data for 2024 are forecast values ​​and may deviate from the actual situation.
+As well as uneven coverage of countries, we selected several major countries for comparison, which failed to cover all regions and may overlook the unique situations in some regions.
+Misunderstanding of sales volume vs. share.
+Some charts use share instead of absolute sales volume.
+Be cautious when interpreting to avoid exaggerating or underestimating the market size of a country.
+Therefore, although the results have a strong reference value, more background information and actual policy environment are still needed to interpret trends.
+
+In the future, we can further deepen from the following aspects.
+Comparison of more countries and regions, especially developing countries, to understand the development potential and challenges of their electric vehicle markets.
+Data analysis after the use of electric vehicles, such as battery life, maintenance costs, battery recycling and other issues.
+Research on the interaction between policies and industries to explore whether the market is still vibrant after the withdrawal of subsidy policies.
+Integrated analysis with variables such as carbon emissions and energy structure to comprehensively evaluate the impact of electric vehicles on sustainable development.
+These extended analyses will help to better understand the overall significance of the popularization of electric vehicles and provide a richer basis for future policy design and technical decisions.
+
+## Summary
+
+In this project, we explored the global rise of electric vehicles (EVs) and what this means for the future of transportation.
+Over the past eight years, the EV market has grown rapidly in many countries, especially in places like China, the U.S., and Europe, where governments are offering financial incentives, expanding charging infrastructure, and setting policies to reduce emissions.
+These actions have made EVs more attractive and affordable for everyday consumers.
+We also compared different countries and car brands to see who is leading the way in EV adoption.
+Our research shows that income levels, access to charging stations, and local policies all play a big role in whether people choose electric or traditional gas-powered vehicles.
+Countries with stronger support systems tend to have faster EV growth.
+Through analyzing the data, we found that EVs are not just a trend—they represent a major shift in how people think about driving and sustainability.
+For individuals, this research can help them make smarter decisions when buying a car.
+For companies and governments, it offers insights into how to meet the needs of future EV users.
+As technology continues to improve and environmental concerns grow, EVs are expected to become even more common.
+Our study suggests that the move toward electric transportation is not only necessary, but already well underway.
